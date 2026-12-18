@@ -31,26 +31,32 @@ export class ColabRunner {
     if (this.isRunning) return;
     this.isRunning = true;
 
-    // Случайное направление: 50% слева направо, 50% справа налево
     const goingRight = Math.random() < 0.5;
-    // Случайная дорожка: 50% сверху под гирляндой, 50% снизу вдоль нижней кромки
-    const isTopLane = Math.random() < 0.5;
-
     const runner = document.createElement('div');
-    runner.className = `colab-runner-mascot tap-effect ${goingRight ? 'going-right' : 'going-left'} ${isTopLane ? 'lane-top' : 'lane-bottom'}`;
-    runner.title = 'Поймай меня! Нажми для пожелания здоровья';
+    runner.className = `colab-runner-mascot ${goingRight ? 'going-right' : 'going-left'} lane-bottom`;
+    runner.title = 'Перетащи меня мышкой!';
+    runner.style.top = '0';
+    runner.style.bottom = 'auto';
+    runner.style.touchAction = 'none';
 
-    const startX = goingRight ? -90 : (window.innerWidth + 90);
-    const targetX = goingRight ? (window.innerWidth + 90) : -90;
-
-    runner.style.transform = `translateX(${startX}px)`;
-    if (isTopLane) {
-      runner.style.top = '14px';
-      runner.style.bottom = 'auto';
-    } else {
-      runner.style.top = 'auto';
-      runner.style.bottom = '14px'; // Прямо внизу вдоль футера
-    }
+    const width = 44;
+    const height = 52;
+    const floorMargin = 14;
+    const floorY = () => Math.max(0, window.innerHeight - height - floorMargin);
+    const speed = 105;
+    const gravity = 2200;
+    let x = goingRight ? -width - 20 : window.innerWidth + 20;
+    let y = floorY();
+    let vx = goingRight ? speed : -speed;
+    let vy = 0;
+    let dragging = false;
+    let falling = false;
+    let pointerId = null;
+    let offsetX = 0;
+    let offsetY = 0;
+    let lastTime = null;
+    let frameId = null;
+    let disposed = false;
 
     runner.innerHTML = `
       <div class="colab-hitbox">
@@ -82,66 +88,97 @@ export class ColabRunner {
         </div>
 
         <!-- Облачко реплики (НЕ внутри flipped, чтобы текст никогда не зеркалился!) -->
-        <div class="colab-speech-popup ${isTopLane ? 'show-below' : 'show-above'}">
+        <div class="colab-speech-popup show-above">
           Будьте здоровы!
         </div>
       </div>
     `;
 
-    let isPaused = false;
-    let duration = 14;
+    const inner = runner.querySelector('.colab-runner-inner');
+    const render = () => {
+      runner.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+    };
+    const cleanup = () => {
+      if (disposed) return;
+      disposed = true;
+      cancelAnimationFrame(frameId);
+      runner.remove();
+      this.isRunning = false;
+    };
 
-    // Клик по маскоту: пауза, мягкий прыжок и появление реплики прямо над ним без сдвигов
-    runner.addEventListener('click', (e) => {
-      e.stopPropagation();
-      if (isPaused) return;
-      isPaused = true;
+    const tick = (time) => {
+      if (disposed) return;
+      const dt = lastTime === null ? 0 : Math.min((time - lastTime) / 1000, 0.05);
+      lastTime = time;
+      if (!dragging) {
+        if (falling) {
+          vy += gravity * dt;
+          y += vy * dt;
+          if (y >= floorY()) {
+            y = floorY();
+            vy = 0;
+            falling = false;
+            runner.classList.remove('falling');
+          }
+        } else {
+          y = floorY();
+          x += vx * dt;
+          if ((vx > 0 && x > window.innerWidth + width + 20) ||
+              (vx < 0 && x < -width - 40)) {
+            cleanup();
+            return;
+          }
+        }
+      }
+      render();
+      frameId = requestAnimationFrame(tick);
+    };
 
-      const computedStyle = window.getComputedStyle(runner);
-      const matrix = new DOMMatrixReadOnly(computedStyle.transform);
-      const currentX = matrix.m41;
-
-      runner.style.transition = 'none';
-      runner.style.transform = `translateX(${currentX}px)`;
-      runner.classList.add('jump-gentle');
-
-      const popup = runner.querySelector('.colab-speech-popup');
-      if (popup) popup.classList.add('visible');
-
-      setTimeout(() => {
-        if (!runner.isConnected) return;
-        if (popup) popup.classList.remove('visible');
-        runner.classList.remove('jump-gentle');
-
-        const remainingDistance = Math.abs(targetX - currentX);
-        const totalDistance = Math.abs(targetX - startX);
-        const remainingTime = Math.max(2, (remainingDistance / totalDistance) * duration);
-
-        runner.style.transition = `transform ${remainingTime}s linear`;
-        runner.style.transform = `translateX(${targetX}px)`;
-        isPaused = false;
-      }, 1600);
+    runner.addEventListener('pointerdown', (event) => {
+      if (event.button !== 0 && event.pointerType === 'mouse') return;
+      event.preventDefault();
+      event.stopPropagation();
+      dragging = true;
+      falling = false;
+      vy = 0;
+      pointerId = event.pointerId;
+      offsetX = event.clientX - x;
+      offsetY = event.clientY - y;
+      runner.classList.add('dragging');
+      runner.classList.remove('falling');
+      runner.setPointerCapture(event.pointerId);
     });
 
-    runner.addEventListener('transitionend', (e) => {
-      if (e.target === runner && !isPaused) {
-        runner.remove();
-        this.isRunning = false;
+    runner.addEventListener('pointermove', (event) => {
+      if (!dragging || event.pointerId !== pointerId) return;
+      x = Math.max(0, Math.min(window.innerWidth - width, event.clientX - offsetX));
+      y = Math.max(0, Math.min(floorY(), event.clientY - offsetY));
+      render();
+    });
+
+    const release = (event) => {
+      if (!dragging || event.pointerId !== pointerId) return;
+      dragging = false;
+      pointerId = null;
+      runner.classList.remove('dragging');
+      if (y < floorY()) {
+        falling = true;
+        runner.classList.add('falling');
+      } else {
+        y = floorY();
       }
+      if (runner.hasPointerCapture(event.pointerId)) {
+        runner.releasePointerCapture(event.pointerId);
+      }
+    };
+    runner.addEventListener('pointerup', release);
+    runner.addEventListener('pointercancel', release);
+    runner.addEventListener('lostpointercapture', (event) => {
+      if (dragging && event.pointerId === pointerId) release(event);
     });
 
     document.body.appendChild(runner);
-
-    requestAnimationFrame(() => {
-      runner.style.transition = `transform ${duration}s linear`;
-      runner.style.transform = `translateX(${targetX}px)`;
-    });
-
-    setTimeout(() => {
-      if (runner.isConnected) {
-        runner.remove();
-        this.isRunning = false;
-      }
-    }, (duration + 5) * 1000);
+    render();
+    frameId = requestAnimationFrame(tick);
   }
 }

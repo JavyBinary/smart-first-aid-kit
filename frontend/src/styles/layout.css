@@ -102,9 +102,25 @@ html, body {
   position: fixed;
   left: 0;
   z-index: 105;
-  cursor: pointer;
+  cursor: grab;
   pointer-events: auto;
   user-select: none;
+  touch-action: none;
+  will-change: transform;
+}
+
+.colab-runner-mascot.dragging {
+  cursor: grabbing;
+}
+
+.colab-runner-mascot.dragging .colab-legs,
+.colab-runner-mascot.falling .colab-legs {
+  animation-play-state: paused;
+}
+
+.colab-runner-mascot.dragging .colab-leg,
+.colab-runner-mascot.falling .colab-leg {
+  animation-play-state: paused;
 }
 
 .colab-hitbox {
