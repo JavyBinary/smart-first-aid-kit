@@ -13,6 +13,7 @@
 
 - **Лука (Тимлид, Backend & RAG):** Архитектура SDD, ядро BM25 + Hybrid RAG (чанкирование, `pymorphy3`, Dense + RRF, `pg_trgm`), бенчмаркинг ($MRR$, $Recall@k$, Accuracy, Faithfulness), Backend & API на FastAPI, Agent Runtime + LiteLLM, инструменты клинической безопасности, PostgreSQL/Alembic, Redis security, Admin 2.0, TTS.
 - **Катя:** Дизайн-система и клиентский интерфейс КТ1 (`ui/auth.html`, `ui/site.html`, `ui/admin.html`) и модульный SPA-контур (`frontend/`).
+- **Полина (Frontend & UX, презентация и защита):** Подготовка выступления к защите КТ3, разработка и оформление презентации проекта ([docs/MedAI_redesign_green.pptx](docs/MedAI_redesign_green.pptx)), правки клиентского фронтенда (`frontend/`), UX-ревью, тестирование пользовательских сценариев (аптечка, медкарта, консультация) и подготовка демонстрационных материалов.
 
 ---
 
@@ -73,7 +74,7 @@ make bench
 ├── backend/                   # Серверный контур (FastAPI, Agent, RAG, Postgres, Redis, TTS, Pytest)
 ├── data/                      # Медицинский корпус (30 препаратов) и датасеты бенчмарка (15 и 30 запросов)
 ├── docker/                    # compose.yaml, compose.test.yaml, Dockerfile, Caddyfile, .env.example
-├── docs/                      # Архитектурный каталог, ERD, контракты API, формулы BM25/RRF и Benchmark
+├── docs/                      # Архитектурный каталог, ERD, контракты API, формулы BM25/RRF, Benchmark и презентация КТ3
 ├── frontend/                  # Модульный SPA (index.html, login.html, admin.html, src/, tests/)
 ├── specs/                     # Реестр статусов (status.yaml) и пакеты спецификаций SDD (001–027)
 └── ui/                        # Утвержденный интерфейс КТ1 (дизайн Каты)

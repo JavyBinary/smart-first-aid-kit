@@ -26,6 +26,7 @@ specify -> plan -> implement -> verify
 |---|---|---|
 | **Лука (Тимлид)** | Архитектура SDD, RAG & Data, Backend & API | Общая архитектура системы, управление SDD, ядро BM25, токенизация и лемматизация, бенчмаркинг ($MRR$, $Recall@k$), [docs/bm25.md](docs/bm25.md), [docs/rag.md](docs/rag.md), [docs/benchmark.md](docs/benchmark.md), контракты REST API [docs/api.md](docs/api.md), серверный слой FastAPI, Pydantic-схемы, инвентарь аптечки, интеграция с LLM, база данных PostgreSQL. |
 | **Катя** | Frontend & UI/UX | Клиентский интерфейс [ui/auth.html](ui/auth.html), [ui/site.html](ui/site.html), [ui/admin.html](ui/admin.html), дизайн-система, [docs/ui.md](docs/ui.md). Разработка ведется в отдельной ветке. |
+| **Полина** | Frontend & UX, защита | Правки фронтенда (`frontend/`), презентация [docs/MedAI_redesign_green.pptx](docs/MedAI_redesign_green.pptx), подготовка выступления, UX-ревью и тестирование пользовательских сценариев. |
 
 ---
 
